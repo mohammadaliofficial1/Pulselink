@@ -1,0 +1,75 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidDeviceRegistration(data, userId, deviceId) {
+      return data.userId is string && data.userId == userId &&
+             data.deviceId is string && data.deviceId == deviceId && data.deviceId.size() <= 128 &&
+             data.deviceName is string && data.deviceName.size() >= 1 && data.deviceName.size() <= 80 &&
+             data.pairingCode is string && data.pairingCode.size() >= 6 && data.pairingCode.size() <= 16 &&
+             data.pairingStatus is string && data.pairingStatus in ['awaiting_pair', 'paired', 'revoked'] &&
+             (!('rtdbUrl' in data) || (data.rtdbUrl is string && data.rtdbUrl.size() <= 300)) &&
+             data.online is bool &&
+             data.batteryLevel is int && data.batteryLevel >= 0 && data.batteryLevel <= 100 &&
+             data.networkType is string && data.networkType in ['wifi', 'mobile_data', 'none'] &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    match /users/{userId}/devices/{deviceId} {
+      allow get: if isOwner(userId) && isValidId(deviceId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(deviceId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'deviceId', 'deviceName', 'pairingCode',
+                         'pairingStatus', 'online', 'batteryLevel', 'networkType',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'deviceId', 'deviceName', 'pairingCode',
+                         'pairingStatus', 'rtdbUrl', 'online', 'batteryLevel',
+                         'networkType', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidDeviceRegistration(incoming(), userId, deviceId);
+
+      allow update: if isOwner(userId) &&
+                       isValidId(deviceId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().deviceId == existing().deviceId &&
+                       incoming().createdAt == existing().createdAt &&
+                       isValidDeviceRegistration(incoming(), userId, deviceId) &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'deviceName', 'pairingCode', 'pairingStatus', 'rtdbUrl',
+                         'online', 'batteryLevel', 'networkType', 'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(deviceId);
+    }
+  }
+}

@@ -1,0 +1,80 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "devices": {
+      "$deviceId": {
+        "meta": {
+          ".read": "auth != null && (data.child('ownerUid').val() === auth.uid || data.child('controllerUid').val() === auth.uid)",
+          ".write": "auth != null && ((!data.exists() && newData.child('ownerUid').val() === auth.uid) || (data.child('ownerUid').val() === auth.uid && newData.child('ownerUid').val() === auth.uid))",
+          "ownerUid": {
+            ".validate": "newData.isString() && newData.val() === auth.uid"
+          },
+          "controllerUid": {
+            ".validate": "newData.val() === null || newData.isString()"
+          },
+          "deviceName": {
+            ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 80"
+          },
+          "pairingCode": {
+            ".validate": "newData.isString() && newData.val().length >= 6 && newData.val().length <= 16"
+          },
+          "pairingStatus": {
+            ".validate": "newData.isString() && (newData.val() === 'awaiting_pair' || newData.val() === 'paired' || newData.val() === 'revoked')"
+          }
+        },
+        "status": {
+          ".read": "auth != null && (root.child('devices').child($deviceId).child('meta').child('ownerUid').val() === auth.uid || root.child('devices').child($deviceId).child('meta').child('controllerUid').val() === auth.uid)",
+          ".write": "auth != null && root.child('devices').child($deviceId).child('meta').child('ownerUid').val() === auth.uid",
+          "online": {
+            ".validate": "newData.isBoolean()"
+          },
+          "batteryLevel": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100"
+          },
+          "isCharging": {
+            ".validate": "newData.isBoolean()"
+          },
+          "networkType": {
+            ".validate": "newData.isString() && (newData.val() === 'wifi' || newData.val() === 'mobile_data' || newData.val() === 'none')"
+          },
+          "lastUpdated": {
+            ".validate": "newData.isNumber()"
+          }
+        },
+        "commands": {
+          ".read": "auth != null && (root.child('devices').child($deviceId).child('meta').child('ownerUid').val() === auth.uid || root.child('devices').child($deviceId).child('meta').child('controllerUid').val() === auth.uid)",
+          "$commandId": {
+            ".write": "auth != null && (root.child('devices').child($deviceId).child('meta').child('ownerUid').val() === auth.uid || root.child('devices').child($deviceId).child('meta').child('controllerUid').val() === auth.uid)",
+            "type": {
+              ".validate": "newData.isString() && (newData.val() === 'get_status' || newData.val() === 'list_apps' || newData.val() === 'list_files' || newData.val() === 'capture_photo' || newData.val() === 'start_webrtc' || newData.val() === 'stop_webrtc')"
+            }
+          }
+        },
+        "responses": {
+          ".read": "auth != null && (root.child('devices').child($deviceId).child('meta').child('ownerUid').val() === auth.uid || root.child('devices').child($deviceId).child('meta').child('controllerUid').val() === auth.uid)",
+          "$commandId": {
+            ".write": "auth != null && root.child('devices').child($deviceId).child('meta').child('ownerUid').val() === auth.uid"
+          }
+        },
+        "webrtc": {
+          ".read": "auth != null && (root.child('devices').child($deviceId).child('meta').child('ownerUid').val() === auth.uid || root.child('devices').child($deviceId).child('meta').child('controllerUid').val() === auth.uid)",
+          "offer": {
+            ".write": "auth != null && (root.child('devices').child($deviceId).child('meta').child('ownerUid').val() === auth.uid || root.child('devices').child($deviceId).child('meta').child('controllerUid').val() === auth.uid)"
+          },
+          "answer": {
+            ".write": "auth != null && root.child('devices').child($deviceId).child('meta').child('ownerUid').val() === auth.uid"
+          },
+          "iceCandidates": {
+            "controller": {
+              ".write": "auth != null && (root.child('devices').child($deviceId).child('meta').child('ownerUid').val() === auth.uid || root.child('devices').child($deviceId).child('meta').child('controllerUid').val() === auth.uid)"
+            },
+            "device": {
+              ".write": "auth != null && root.child('devices').child($deviceId).child('meta').child('ownerUid').val() === auth.uid"
+            }
+          }
+        }
+      }
+    }
+  }
+}

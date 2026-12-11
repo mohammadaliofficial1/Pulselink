@@ -1,0 +1,16 @@
+<resources>
+    <string name="app_name">RemotePulse</string>
+    <string name="accessibility_service_label">RemotePulse Input Bridge</string>
+    <string name="accessibility_service_description">Executes user-approved remote taps, scrolls, and navigation gestures received over WebRTC P2P DataChannels and reports active foreground window status.</string>
+    <string name="notification_channel_name">Remote Session</string>
+    <string name="notification_channel_description">Displays active screen sharing and peer-to-peer remote control session status.</string>
+    <string name="auth_title">RemotePulse Client</string>
+    <string name="auth_subtitle">Zero-server-storage P2P device telemetry, WebRTC screen mirroring, and transparent remote control.</string>
+    <string name="sign_in_google">Sign in with Google</string>
+    <string name="sign_out">Sign Out</string>
+    <string name="nav_dashboard">Overview</string>
+    <string name="nav_files">Files</string>
+    <string name="nav_webrtc">WebRTC</string>
+    <string name="nav_setup">Permissions</string>
+    <string name="rtdb_setup_title">Firebase Realtime Database Setup</string>
+</resources>

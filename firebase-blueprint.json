@@ -1,0 +1,79 @@
+{
+  "entities": {
+    "DeviceRegistration": {
+      "title": "DeviceRegistration",
+      "description": "Paired device registration and latest status summary synced per authenticated user.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated owner UID matching request.auth.uid."
+        },
+        "deviceId": {
+          "type": "string",
+          "description": "Unique persistent device identifier."
+        },
+        "deviceName": {
+          "type": "string",
+          "description": "Human-readable device label."
+        },
+        "pairingCode": {
+          "type": "string",
+          "description": "Short-lived or user-rotatable pairing code."
+        },
+        "pairingStatus": {
+          "type": "string",
+          "enum": ["awaiting_pair", "paired", "revoked"],
+          "description": "Current pairing state."
+        },
+        "rtdbUrl": {
+          "type": "string",
+          "description": "Configured Firebase Realtime Database URL."
+        },
+        "online": {
+          "type": "boolean",
+          "description": "Whether the device client is actively connected."
+        },
+        "batteryLevel": {
+          "type": "integer",
+          "description": "Latest reported battery percentage (0-100)."
+        },
+        "networkType": {
+          "type": "string",
+          "enum": ["wifi", "mobile_data", "none"],
+          "description": "Latest network transport."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when device was registered."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when device state was last updated."
+        }
+      },
+      "required": [
+        "userId",
+        "deviceId",
+        "deviceName",
+        "pairingCode",
+        "pairingStatus",
+        "online",
+        "batteryLevel",
+        "networkType",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/devices/{deviceId}": {
+      "schema": {
+        "$ref": "#/entities/DeviceRegistration"
+      },
+      "description": "User-scoped paired device registrations."
+    }
+  }
+}

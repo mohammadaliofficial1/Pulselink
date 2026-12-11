@@ -1,0 +1,6 @@
+{
+  "name": "RemotePulse",
+  "description": "Transparent Android remote device management and P2P WebRTC client with Firebase Realtime Database signaling, media streaming, and permission controls.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
